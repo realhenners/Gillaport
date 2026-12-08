@@ -12,7 +12,7 @@ if [ -z "$XR_RUNTIME_JSON" ]; then
     lib=$(sed -n 's/.*"library_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$json" | head -n 1)
     case "$lib" in
       /*) if [ ! -e "$lib" ] && [ -e "/run/host$lib" ]; then
-            out="${XDG_RUNTIME_DIR:-/tmp}/app/${FLATPAK_ID:-org.venture_emu.Venture}"
+            out="${XDG_RUNTIME_DIR:-/tmp}/app/${FLATPAK_ID:-io.github.realhenners.Gillaport}"
             mkdir -p "$out"
             sed "s#\"library_path\"[[:space:]]*:[[:space:]]*\"/#\"library_path\": \"/run/host/#" "$json" > "$out/active_runtime.json"
             json="$out/active_runtime.json"
@@ -31,4 +31,4 @@ if [ -z "$VK_DRIVER_FILES" ] && [ -z "$VK_ICD_FILENAMES" ]; then
   icd=/usr/lib/$(uname -m)-linux-gnu/GL/vulkan/icd.d
   [ -d "$icd" ] && export VK_DRIVER_FILES="$icd"
 fi
-exec /app/venture/venture "$@"
+exec /app/gillaport/gillaport "$@"

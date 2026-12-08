@@ -168,6 +168,6 @@ jobs:
         if: inputs.package
         with:
           name: linux
-          path: dist/packages/Venture-*
+          path: dist/packages/Gillaport-*
           if-no-files-found: error
           compression-level: 0

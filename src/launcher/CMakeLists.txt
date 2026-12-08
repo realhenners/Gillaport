@@ -13,7 +13,7 @@ target_compile_definitions(venture_imgui PUBLIC IMGUI_ENABLE_FREETYPE IMGUI_USE_
 # Interface translations: i18n/*.po compiled in at build time (cmake/I18n.cmake).
 include(${PROJECT_SOURCE_DIR}/cmake/I18n.cmake)
 i18n_add_library(venture_i18n SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/i18n)
-# The launcher without its window (core.h): the GUI and venture-cli share it.
+# The launcher without its window (core.h): the GUI and gillaport-cli share it.
 add_library(venture_launcher_core STATIC core.cpp debug_report.cpp diagnosis.cpp drives.cpp import.cpp sign_in_link.cpp store_link.cpp updater.cpp ui/rich_text_parse.cpp ui/text_scripts.cpp)
 target_link_libraries(venture_launcher_core PUBLIC venture_common venture_ovrplatform venture_i18n)
 # Store links are looked up again once per version (core.cpp).
@@ -21,12 +21,13 @@ target_compile_definitions(venture_launcher_core PRIVATE VENTURE_VERSION="${PROJ
 add_executable(venture WIN32 main.cpp app.cpp ui/style.cpp ui/views.cpp ui/chrome.cpp ui/logo.cpp ui/rich_text.cpp assets/texture_cache.cpp
   assets/controller_art.cpp
   assets/render_model.cpp)
-# The logos ship inside the executable; assets/venture.svg, assets/steam.svg and
+set_target_properties(venture PROPERTIES OUTPUT_NAME gillaport)
+# The logos ship inside the executable; assets/gillaport.svg, assets/steam.svg and
 # assets/discord.svg are their only sources.
-file(READ ${CMAKE_CURRENT_SOURCE_DIR}/assets/venture.svg VENTURE_LOGO_SVG)
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/assets/gillaport.svg VENTURE_LOGO_SVG)
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/assets/steam.svg STEAM_LOGO_SVG)
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/assets/discord.svg DISCORD_LOGO_SVG)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/venture.svg
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/gillaport.svg
   ${CMAKE_CURRENT_SOURCE_DIR}/assets/steam.svg ${CMAKE_CURRENT_SOURCE_DIR}/assets/discord.svg)
 file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher/logo_svg.h
   CONTENT "#pragma once
@@ -56,14 +57,14 @@ if(WIN32)
   target_include_directories(venture PRIVATE platform/win32)
   target_compile_options(venture PRIVATE -fms-extensions)
   target_link_libraries(venture PRIVATE dwmapi)
-  # The executable's icon (taskbar, Start menu, shortcuts) is rasterized from assets/venture.svg at build time.
+  # The executable's icon (taskbar, Start menu, shortcuts) is rasterized from assets/gillaport.svg at build time.
   add_executable(venture-make-icon platform/win32/make_icon.cpp)
   set_target_properties(venture-make-icon PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
   target_include_directories(venture-make-icon SYSTEM PRIVATE ${stb_SOURCE_DIR} ${nanosvg_SOURCE_DIR}/src)
-  set(VENTURE_ICON ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher/venture.ico)
+  set(VENTURE_ICON ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher/gillaport.ico)
   add_custom_command(OUTPUT ${VENTURE_ICON}
-    COMMAND venture-make-icon ${CMAKE_CURRENT_SOURCE_DIR}/assets/venture.svg ${VENTURE_ICON}
-    DEPENDS venture-make-icon ${CMAKE_CURRENT_SOURCE_DIR}/assets/venture.svg ${CMAKE_CURRENT_SOURCE_DIR}/ui/app_icon.h VERBATIM)
+    COMMAND venture-make-icon ${CMAKE_CURRENT_SOURCE_DIR}/assets/gillaport.svg ${VENTURE_ICON}
+    DEPENDS venture-make-icon ${CMAKE_CURRENT_SOURCE_DIR}/assets/gillaport.svg ${CMAKE_CURRENT_SOURCE_DIR}/ui/app_icon.h VERBATIM)
   file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher/launcher.rc
     CONTENT "1 ICON \"${VENTURE_ICON}\"\n" @ONLY)
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/generated/launcher/launcher.rc PROPERTIES OBJECT_DEPENDS ${VENTURE_ICON})
@@ -77,14 +78,14 @@ endif()
 if(MINGW)
   target_link_options(venture PRIVATE -municode)
 endif()
-# venture-cli: the launcher's commands in a terminal, on the same core.
-add_executable(venture-cli cli.cpp)
-target_compile_definitions(venture-cli PRIVATE VENTURE_VERSION="${PROJECT_VERSION}")
-target_link_libraries(venture-cli PRIVATE venture_launcher_core)
+# gillaport-cli: the launcher's commands in a terminal, on the same core.
+add_executable(gillaport-cli cli.cpp)
+target_compile_definitions(gillaport-cli PRIVATE VENTURE_VERSION="${PROJECT_VERSION}")
+target_link_libraries(gillaport-cli PRIVATE venture_launcher_core)
 if(WIN32)
-  add_custom_command(TARGET venture-cli POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${webview2_SOURCE_DIR}/build/native/x64/WebView2Loader.dll $<TARGET_FILE_DIR:venture-cli>/WebView2Loader.dll)
+  add_custom_command(TARGET gillaport-cli POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${webview2_SOURCE_DIR}/build/native/x64/WebView2Loader.dll $<TARGET_FILE_DIR:gillaport-cli>/WebView2Loader.dll)
 endif()
 if(MINGW)
-  target_link_options(venture-cli PRIVATE -municode)
+  target_link_options(gillaport-cli PRIVATE -municode)
 endif()

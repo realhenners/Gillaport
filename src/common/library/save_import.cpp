@@ -275,7 +275,7 @@ Exported export_headset(const fs::path &data, std::string_view key, std::string_
     n.has_private = private_storage(game_root);
     if (!n.files)
       throw std::runtime_error(n.has_private ? "This game keeps its saves in private storage, which can't be sent over USB."
-                                             : "Venture has no save data for this game to send. Play it here first, or "
+                                             : "Gillaport has no save data for this game to send. Play it here first, or "
                                                "import its saves.");
     // Like an import, each folder sent replaces the headset's: backed-up files
     // Venture lacks in it go.
@@ -291,7 +291,7 @@ Exported export_headset(const fs::path &data, std::string_view key, std::string_
         ++n.removed;
       }
     if (n.removed)
-      log::info("saves", "Removing {} file{} from the headset that Venture's copy no longer has", n.removed,
+      log::info("saves", "Removing {} file{} from the headset that Gillaport's copy no longer has", n.removed,
                 n.removed == 1 ? "" : "s");
 
     // Everything goes to a staging folder on the headset first, so a dropped

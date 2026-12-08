@@ -1,12 +1,12 @@
 # Binary repackaging of the baseline release layout (build_packages.sh rpm).
-Name:           venture
+Name:           gillaport
 Version:        @VERSION@
 Release:        1
 Summary:        Play Meta Quest games on PC VR
 License:        GPL-3.0-or-later
-URL:            https://venture-emu.org/
+URL:            https://github.com/realhenners/Gillaport
 ExclusiveArch:  x86_64
-# Everything beyond glibc and the desktop session is bundled in /opt/venture;
+# Everything beyond glibc and the desktop session is bundled in /opt/gillaport;
 # automatic dependency/provide scanning would export the bundled libraries.
 AutoReqProv:    no
 # Library capabilities, not package names: they resolve on Fedora and openSUSE.
@@ -20,16 +20,16 @@ Recommends:     libfontconfig.so.1()(64bit)
 %global __brp_check_rpaths %{nil}
 
 %description
-Venture runs Meta Quest games on a PC VR headset through OpenXR. Every library
+Gillaport runs Meta Quest games on a PC VR headset through OpenXR. Every library
 it needs beyond glibc, the Vulkan loader and the desktop session is bundled in
-/opt/venture.
+/opt/gillaport.
 
 %install
 cp -a %{stage}/. %{buildroot}/
 
 %files
-/opt/venture
-/usr/bin/venture
-/usr/share/applications/org.venture_emu.Venture.desktop
-/usr/share/icons/hicolor/scalable/apps/org.venture_emu.Venture.svg
-/usr/share/metainfo/org.venture_emu.Venture.metainfo.xml
+/opt/gillaport
+/usr/bin/gillaport
+/usr/share/applications/io.github.realhenners.Gillaport.desktop
+/usr/share/icons/hicolor/scalable/apps/io.github.realhenners.Gillaport.svg
+/usr/share/metainfo/io.github.realhenners.Gillaport.metainfo.xml

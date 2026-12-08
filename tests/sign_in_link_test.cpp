@@ -112,7 +112,7 @@ TEST_CASE("sign-in link: the oculus:// handler before it comes back") {
   setenv("XDG_CONFIG_HOME", (home.path / "config").c_str(), 1);
   environment::refresh();
   const auto list = home.path / "config/mimeapps.list";
-  const auto entry = home.path / "share/applications/org.venture_emu.Venture.SignIn.desktop";
+  const auto entry = home.path / "share/applications/io.github.realhenners.Gillaport.SignIn.desktop";
   paths::atomic_write(list, "[Default Applications]\nx-scheme-handler/oculus=other.desktop\n");
   paths::atomic_write(home.path / "share/applications/other.desktop",
                       "[Desktop Entry]\nType=Application\nName=Other\nExec=other %u\nMimeType=x-scheme-handler/oculus;\n");
@@ -120,7 +120,7 @@ TEST_CASE("sign-in link: the oculus:// handler before it comes back") {
   TempDir data("venture-sign-in-data");
   if (sign_in_link::take_over(data.path)) {
     CHECK(read(entry).find("--sign-in-callback \"" + data.path.string() + "\" %u") != std::string::npos);
-    CHECK(read(list).find("x-scheme-handler/oculus=org.venture_emu.Venture.SignIn.desktop") != std::string::npos);
+    CHECK(read(list).find("x-scheme-handler/oculus=io.github.realhenners.Gillaport.SignIn.desktop") != std::string::npos);
     // A second sign-in after one that never ended still knows the one before.
     CHECK(sign_in_link::take_over(data.path));
     sign_in_link::restore(data.path);

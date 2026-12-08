@@ -1,6 +1,5 @@
 # A version tag (v1.2.3, or v1.2.3-rc1 for a pre-release) builds every download from source, runs the
 # tests on those builds, and attaches them to a draft GitHub Release; the release text is reviewed before it is published.
-# The website (Villagers654/venture-site) picks up published releases.
 name: Release
 
 on:
@@ -17,13 +16,13 @@ concurrency:
 
 jobs:
   windows:
-    if: github.repository == 'Villagers654/Venture'
+    if: github.repository == 'realhenners/Gillaport'
     uses: ./.github/workflows/windows.yml
     with:
       test: true
       package: true
   linux:
-    if: github.repository == 'Villagers654/Venture'
+    if: github.repository == 'realhenners/Gillaport'
     uses: ./.github/workflows/linux.yml
     with:
       test: true
@@ -56,7 +55,7 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" assets/* --clobber -R "$GITHUB_REPOSITORY"
           else
-            flags=(--draft --verify-tag --generate-notes --title "Venture ${version}")
+            flags=(--draft --verify-tag --generate-notes --title "Gillaport ${version}")
             [[ "$version" == *-* ]] && flags+=(--prerelease)
             gh release create "$TAG" assets/* "${flags[@]}" -R "$GITHUB_REPOSITORY"
           fi

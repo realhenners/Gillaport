@@ -52,6 +52,7 @@ add_subdirectory(hle)
 add_subdirectory(hle/steam)
 target_link_libraries(venture_runtime PRIVATE mimalloc-static)
 add_executable(venture-runtime main.cpp)
+set_target_properties(venture-runtime PROPERTIES OUTPUT_NAME gillaport-runtime)
 if(TARGET venture_sqlite3)
   add_dependencies(venture-runtime venture_sqlite3)  # loaded at run time
 endif()

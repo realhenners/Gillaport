@@ -286,7 +286,7 @@ TEST_CASE("Steam installation scans cannot prune shortcuts when unavailable or "
       {object("shortcuts",
               {object("0", {vstring("LaunchOptions",
                                     "--launch com.example.installed"),
-                            object("tags", {vstring("0", "Venture")})})})}));
+                            object("tags", {vstring("0", "Gillaport")})})})}));
   paths::atomic_write(f.target, original);
   auto games = f.root / "games";
   bool reliable = true;

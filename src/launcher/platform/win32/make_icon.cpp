@@ -1,6 +1,6 @@
-// Build tool: rasterizes the application icon (ui/app_icon.h around assets/venture.svg) into the multi-size icon that venture.exe embeds,
+// Build tool: rasterizes the application icon (ui/app_icon.h around assets/gillaport.svg) into the multi-size icon that venture.exe embeds,
 // which Windows shows on the taskbar, in the Start menu and on shortcuts.
-// usage: venture-make-icon <venture.svg> <venture.ico>
+// usage: venture-make-icon <gillaport.svg> <gillaport.ico>
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -22,7 +22,7 @@
 
 int main(int argc, char** argv) {
   if (argc != 3) {
-    std::fprintf(stderr, "usage: venture-make-icon <venture.svg> <venture.ico>\n");
+    std::fprintf(stderr, "usage: venture-make-icon <gillaport.svg> <gillaport.ico>\n");
     return 2;
   }
   std::ifstream in(argv[1], std::ios::binary);

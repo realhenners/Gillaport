@@ -1,8 +1,8 @@
-# French translation of Venture's interface.
+# French translation of Gillaport's interface.
 # Made on Crowdin; seeded from RiftLift's French text.
 msgid ""
 msgstr ""
-"Project-Id-Version: Venture\n"
+"Project-Id-Version: Gillaport\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,9 +12,9 @@ msgstr ""
 #. The whole --help text. Keep commands, options and the words in capitals (GAME, ACCOUNT, FOLDER...) in English and keep the descriptions in one column; lines are best under 80 characters.
 #: src/launcher/cli.cpp:40
 msgid ""
-"Venture command line\n"
+"Gillaport command line\n"
 "\n"
-"Usage: venture-cli [--json] [--offline] <command> [arguments]\n"
+"Usage: gillaport-cli [--json] [--offline] <command> [arguments]\n"
 "\n"
 "Library\n"
 "  status                         Accounts, games folder, installs and downloads\n"
@@ -95,7 +95,7 @@ msgid "error: "
 msgstr ""
 
 #: src/launcher/cli.cpp:1342
-msgid "See: venture-cli --help"
+msgid "See: gillaport-cli --help"
 msgstr ""
 
 #. Sidebar pages.
@@ -275,8 +275,8 @@ msgstr "Masquer de la bibliothèque"
 msgid "SteamVR does not work with the Flatpak"
 msgstr "SteamVR ne fonctionne pas avec le Flatpak"
 
-msgid "SteamVR is your OpenXR runtime, and the Flatpak sandbox cannot reach SteamVR, so games will not start. Use the Venture AppImage, tarball or your distribution's package with SteamVR, or use WiVRn or Monado with the Flatpak."
-msgstr "SteamVR est votre runtime OpenXR, et le bac à sable du Flatpak ne peut pas atteindre SteamVR : les jeux ne démarreront pas. Utilisez l'AppImage, l'archive tar ou le paquet de votre distribution de Venture avec SteamVR, ou utilisez WiVRn ou Monado avec le Flatpak."
+msgid "SteamVR is your OpenXR runtime, and the Flatpak sandbox cannot reach SteamVR, so games will not start. Use the Gillaport AppImage, tarball or your distribution's package with SteamVR, or use WiVRn or Monado with the Flatpak."
+msgstr "SteamVR est votre runtime OpenXR, et le bac à sable du Flatpak ne peut pas atteindre SteamVR : les jeux ne démarreront pas. Utilisez l'AppImage, l'archive tar ou le paquet de votre distribution de Gillaport avec SteamVR, ou utilisez WiVRn ou Monado avec le Flatpak."
 
 msgid "OK"
 msgstr "OK"

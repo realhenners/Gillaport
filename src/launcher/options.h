@@ -14,7 +14,7 @@ struct Options {
   std::string launch_package;  // --launch: a package, or <package>@<folder> for a pinned version
   bool launch_requested = false, invalid_launch = false;
   bool automation = false;
-  bool cli = false; // venture-cli: no window, its own log
+  bool cli = false; // gillaport-cli: no window, its own log
   std::string smoke_view,
       smoke_select,                  // smoke_select: app id whose page to open
       smoke_install;                 // app id to install through the Install action

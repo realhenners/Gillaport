@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Turn a Windows release layout into Venture-windows64.zip and -setup.exe.
+"""Turn a Windows release layout into Gillaport-windows64.zip and -setup.exe.
 
 The layout is the directory tools/package_release.py writes on Windows
-(dist/Venture-win64): its release-files.json manifest is verified first and
-is the only source of the file list. The zip extracts to a Venture folder;
+(dist/Gillaport-win64): its release-files.json manifest is verified first and
+is the only source of the file list. The zip extracts to a Gillaport folder;
 the installer is built with NSIS (makensis runs on Windows and Linux).
 """
 from __future__ import annotations
@@ -23,14 +23,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-NSI = HERE / "venture.nsi"
+NSI = HERE / "gillaport.nsi"
 MANIFEST = "release-files.json"
-REQUIRED = ("venture.exe", "venture-runtime.exe")
+REQUIRED = ("gillaport.exe", "gillaport-runtime.exe")
 
 
 def project_version():
     text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-    match = re.search(r"project\(\s*Venture\s+VERSION\s+(\d+(?:\.\d+){0,3})", text)
+    match = re.search(r"project\(\s*Gillaport\s+VERSION\s+(\d+(?:\.\d+){0,3})", text)
     if not match:
         raise RuntimeError("Cannot read the project version from CMakeLists.txt")
     return match.group(1)
@@ -64,7 +64,7 @@ def load_layout(layout):
     return sorted(files) + [MANIFEST]
 
 
-def write_zip(layout, names, target, folder="Venture"):
+def write_zip(layout, names, target, folder="Gillaport"):
     """Deterministic zip (sorted entries, fixed metadata) extracting to folder/."""
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     temporary = target.with_name(target.name + ".partial")
@@ -131,7 +131,7 @@ def build_installer(layout, names, target, version, makensis, icon=None):
     share = makensis.resolve().parent.parent / "share/nsis"
     if "NSISDIR" not in environment and (share / "Stubs").is_dir():
         environment["NSISDIR"] = str(share)
-    with tempfile.TemporaryDirectory(prefix="venture-nsis-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="gillaport-nsis-") as temporary:
         install, removal = nsis_lists(layout, names, Path(temporary))
         partial = target.with_name(target.name + ".partial")
         defines = {"VERSION": version, "VERSION_QUAD": quad, "OUTFILE": str(partial),
@@ -153,9 +153,9 @@ def release_layout_tools():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--layout", type=Path, default=ROOT / "dist/Venture-win64", help="Windows release layout")
+    parser.add_argument("--layout", type=Path, default=ROOT / "dist/Gillaport-win64", help="Windows release layout")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
-    parser.add_argument("--name", default="Venture-windows64", help="output base name (keep 'windows' in it)")
+    parser.add_argument("--name", default="Gillaport-windows64", help="output base name (keep 'windows' in it)")
     parser.add_argument("--version", default=None, help="defaults to the CMake project version")
     parser.add_argument("--makensis", help="makensis executable (default: .deps/nsis or PATH)")
     parser.add_argument("--icon", help="optional .ico for the installer and uninstaller")

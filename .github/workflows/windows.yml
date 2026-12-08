@@ -159,7 +159,7 @@ jobs:
         with:
           name: windows
           path: |
-            dist/Venture-windows64.zip
-            dist/Venture-windows64-setup.exe
+            dist/Gillaport-windows64.zip
+            dist/Gillaport-windows64-setup.exe
           if-no-files-found: error
           compression-level: 0

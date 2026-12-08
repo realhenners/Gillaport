@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install and start each Linux package in a bare container of its target
-# distribution (no GPU, no game): `venture --version`, `venture-runtime --help`,
+# distribution (no GPU, no game): `gillaport --version`, `gillaport-runtime --help`,
 # and the bundled JRE drawing text headlessly. Also lists, for every ELF in the
 # layout, each library the system has to provide.
 #
@@ -9,7 +9,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../../.." && pwd)
-layout=$root/dist/Venture-linux64
+layout=$root/dist/Gillaport-linux64
 packages=$root/dist/packages
 tests=()
 while [ $# -gt 0 ]; do
@@ -20,7 +20,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#tests[@]} -gt 0 ] || tests=(ldd deb rpm aur appimage flatpak)
-pkg() { ls "$packages"/Venture-*-linux-x86_64."$1" 2>/dev/null | head -n 1; }
+pkg() { ls "$packages"/Gillaport-*-linux-x86_64."$1" 2>/dev/null | head -n 1; }
 probe_dir=$(mktemp -d); trap 'rm -rf "$probe_dir"' EXIT
 failures=0
 result() { echo "== $1: $2"; [ "$2" = PASS ] || failures=$((failures + 1)); }
@@ -35,7 +35,7 @@ import java.awt.*; import java.awt.image.BufferedImage;
 public class FontProbe { public static void main(String[] a) {
   BufferedImage image = new BufferedImage(64, 16, BufferedImage.TYPE_INT_ARGB);
   Graphics2D g = image.createGraphics(); g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-  g.drawString("Venture", 0, 12); int ink = 0;
+  g.drawString("Gillaport", 0, 12); int ink = 0;
   for (int y = 0; y < 16; y++) for (int x = 0; x < 64; x++) if ((image.getRGB(x, y) >>> 24) != 0) ink++;
   System.out.println("font " + g.getFont().getFontName() + " ink " + ink); System.exit(ink > 0 ? 0 : 1); } }
 EOF
@@ -44,8 +44,8 @@ EOF
 # $1 = installed layout directory inside the container.
 checks='
 set -e; d=$1
-"$d/venture" --version
-"$d/venture-runtime" --help | head -n 1
+"$d/gillaport" --version
+"$d/gillaport-runtime" --help | head -n 1
 "$d/java/jdk/bin/java" -Djava.awt.headless=true -cp /probe FontProbe
 '
 
@@ -79,7 +79,7 @@ for t in "${tests[@]}"; do case $t in
       echo "--- deb on $image (no recommends)"
       if box "$image" "set -e; export DEBIAN_FRONTEND=noninteractive; apt-get -qq update >/dev/null
           cp /packages/$(basename "$(pkg deb)") /tmp/v.deb; apt-get -qq install -y --no-install-recommends /tmp/v.deb >/dev/null
-          dpkg -s venture | grep -E '^(Version|Depends):'; command -v venture; bash -c '$checks' _ /opt/venture"
+          dpkg -s gillaport | grep -E '^(Version|Depends):'; command -v gillaport; bash -c '$checks' _ /opt/gillaport"
       then result "deb on $image" PASS; else result "deb on $image" FAIL; fi
     done ;;
   rpm)
@@ -88,17 +88,17 @@ for t in "${tests[@]}"; do case $t in
       if box "$image" "set -e; f=/packages/$(basename "$(pkg rpm)")
           if command -v dnf >/dev/null; then dnf -y -q install --setopt=install_weak_deps=False \$f >/dev/null
           else zypper -nq --no-gpg-checks in --no-recommends --allow-unsigned-rpm \$f >/dev/null; fi
-          rpm -q venture; command -v venture; bash -c '$checks' _ /opt/venture"
+          rpm -q gillaport; command -v gillaport; bash -c '$checks' _ /opt/gillaport"
       then result "rpm on $image" PASS; else result "rpm on $image" FAIL; fi
     done ;;
   aur)
-    echo "--- AUR venture-bin with makepkg -si on archlinux"
+    echo "--- AUR gillaport-bin with makepkg -si on archlinux"
     if box docker.io/library/archlinux:latest "set -e; pacman -Sqyu --noconfirm --needed base-devel >/dev/null 2>&1
         useradd -m build; echo 'build ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/build
-        cp -r /packages/aur /home/build/venture-bin; cp /packages/$(basename "$(pkg tar.gz)") /home/build/venture-bin/
-        chown -R build /home/build/venture-bin
-        su build -c 'cd ~/venture-bin && makepkg -si --noconfirm >/dev/null 2>&1'
-        pacman -Qi venture-bin | grep -E '^(Version|Depends On)'; command -v venture; bash -c '$checks' _ /opt/venture"
+        cp -r /packages/aur /home/build/gillaport-bin; cp /packages/$(basename "$(pkg tar.gz)") /home/build/gillaport-bin/
+        chown -R build /home/build/gillaport-bin
+        su build -c 'cd ~/gillaport-bin && makepkg -si --noconfirm >/dev/null 2>&1'
+        pacman -Qi gillaport-bin | grep -E '^(Version|Depends On)'; command -v gillaport; bash -c '$checks' _ /opt/gillaport"
     then result "AUR on archlinux" PASS; else result "AUR on archlinux" FAIL; fi ;;
   appimage)
     echo "--- AppImage on bare ubuntu:22.04 (no FUSE: --appimage-extract-and-run)"
@@ -107,7 +107,7 @@ for t in "${tests[@]}"; do case $t in
     then result "AppImage on ubuntu:22.04" PASS; else result "AppImage on ubuntu:22.04" FAIL; fi ;;
   flatpak)
     echo "--- Flatpak bundle, user installation (a throwaway FLATPAK_USER_DIR; runtime from the system)"
-    id=org.venture_emu.Venture
+    id=io.github.realhenners.Gillaport
     export FLATPAK_USER_DIR=$probe_dir/flatpak-user
     mkdir -p "$FLATPAK_USER_DIR"
     if command -v ostree >/dev/null; then  # OSTree's 3%-free-disk guard, for this throwaway repo only
@@ -115,10 +115,10 @@ for t in "${tests[@]}"; do case $t in
       ostree config --repo="$FLATPAK_USER_DIR/repo" set core.min-free-space-size 256MB
     fi
     if flatpak --user install -y --noninteractive --bundle "$(pkg flatpak)" >/dev/null && \
-       flatpak run --command=/app/venture/venture $id --version && \
-       flatpak run --command=/app/venture/venture-runtime $id --help | head -n 1 && \
+       flatpak run --command=/app/gillaport/gillaport $id --version && \
+       flatpak run --command=/app/gillaport/gillaport-runtime $id --help | head -n 1 && \
        flatpak run --command=sh $id -c 'ls /usr/lib/*/libwebkitgtk-6.0.so.4' && \
-       flatpak run --filesystem="$probe_dir:ro" --command=/app/venture/java/jdk/bin/java $id \
+       flatpak run --filesystem="$probe_dir:ro" --command=/app/gillaport/java/jdk/bin/java $id \
          -Djava.awt.headless=true -cp "$probe_dir" FontProbe
     then result "Flatpak (user install)" PASS; else result "Flatpak (user install)" FAIL; fi
     flatpak --user info $id | grep -E "Runtime|Version|Installed" || true

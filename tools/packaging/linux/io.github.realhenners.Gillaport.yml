@@ -1,13 +1,13 @@
 # Flatpak of the baseline release layout (build_packages.sh flatpak).
 # OpenXR: the bundled loader reaches the host runtime through
-# venture-flatpak.sh; see docs/LINUX_RELEASE_BUILD.md ("Flatpak and OpenXR").
+# gillaport-flatpak.sh; see docs/LINUX_RELEASE_BUILD.md ("Flatpak and OpenXR").
 # The GNOME runtime (freedesktop 26.08 underneath) carries WebKitGTK 6.0 for
 # Meta sign-in.
-id: org.venture_emu.Venture
+id: io.github.realhenners.Gillaport
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
-command: venture-flatpak.sh
+command: gillaport-flatpak.sh
 separate-locales: false
 finish-args:
   - --share=network
@@ -28,11 +28,11 @@ finish-args:
   - --filesystem=xdg-download:ro
   - --talk-name=org.freedesktop.secrets
 modules:
-  - name: venture
+  - name: gillaport
     buildsystem: simple
     build-commands:
-      - cp -a venture /app/venture
-      - install -Dm755 venture-flatpak.sh /app/bin/venture-flatpak.sh
+      - cp -a gillaport /app/gillaport
+      - install -Dm755 gillaport-flatpak.sh /app/bin/gillaport-flatpak.sh
       - cp -a share /app/share
     sources:
       - type: dir

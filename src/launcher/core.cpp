@@ -44,9 +44,9 @@ Core::Core(Options options)
       "launcher-direct-" + std::to_string(current_process_id()) + ".log" :
       options_.cli ? "cli-" + std::to_string(current_process_id()) + ".log" : "launcher.log")));
   if (options_.cli)
-    log::info("launcher", "Venture command line starting.");
+    log::info("launcher", "Gillaport command line starting.");
   else
-    log::info("launcher", "Venture native launcher starting.");
+    log::info("launcher", "Gillaport native launcher starting.");
   steam_sync_allowed_ = options_.interactive() && steam_library::profile_sync_allowed();
   if (!options_.interactive())
     log::info("steam", "Steam sync disabled for non-interactive launcher mode.");
@@ -86,7 +86,7 @@ Core::Core(Options options)
         warning_ =
             "Some saves are busy; migration will retry on the next start.";
       if (migration == meta::Migration::migrated)
-        notice_ = "Account and saves migrated. Older Venture builds will "
+        notice_ = "Account and saves migrated. Older Gillaport builds will "
                   "show signed out.";
     }
     if (session_)
@@ -132,7 +132,7 @@ void Core::start(bool refresh_library) {
       if (options_.cli)
         persistent = false;
       else
-        log::warn("launcher", "Another Venture process holds the download queue.");
+        log::warn("launcher", "Another Gillaport process holds the download queue.");
     }
   downloads_ = std::make_unique<download::Manager>(data_, [this] { wake(); },
       std::move(services), persistent);
@@ -1527,7 +1527,7 @@ static std::shared_ptr<FileLock> save_lock(const fs::path &data, const std::stri
     return std::make_shared<FileLock>(data / "locks" / ("game-" + package + ".lock"), false);
   } catch (...) {
     throw std::runtime_error("This game's saves are in use: another save import or export is still running, "
-                             "or the game is open in another Venture window.");
+                             "or the game is open in another Gillaport window.");
   }
 }
 Core::SaveImport Core::import_saves(std::string_view app_id, const fs::path &folder, std::string serial) {
@@ -1598,7 +1598,7 @@ void Core::export_saves_later(std::string_view app_id) {
                             n.kept ? std::format(" {} {} the headset would not back up {} left unchanged (see the log).",
                                                  n.kept, n.kept == 1 ? "file" : "files", n.kept == 1 ? "was" : "were")
                                    : "",
-                            n.removed ? std::format(" Removed {} {} from the headset that Venture's copy doesn't have.",
+                            n.removed ? std::format(" Removed {} {} from the headset that Gillaport's copy doesn't have.",
                                                     n.removed, n.removed == 1 ? "file" : "files")
                                       : "",
                             n.backup.empty() ? "" : " The headset's previous saves are kept in a backup.",
@@ -1771,7 +1771,7 @@ void Core::launch_game(std::string_view id, std::string_view requested,
         data_ / "locks" / ("game-" + install.plan.package + ".lock"), false);
   } catch (...) {
     launch_pending_.erase(game_id);
-    throw std::runtime_error("This game is already running in another Venture launcher.");
+    throw std::runtime_error("This game is already running in another Gillaport launcher.");
   }
   const auto app_id = game_id;
   // The runtime's account for saves and platform calls; "local" is none.
@@ -2039,7 +2039,7 @@ void Core::sync_steam() {
         if (result.pending)
           log::info("steam", "{} games wait for Steam to close.", result.games);
         else
-          log::info("steam", "Steam has {} Venture games.", result.games);
+          log::info("steam", "Steam has {} Gillaport games.", result.games);
         if (generation != steam_generation_) { sync_steam(); return; }
         if (!steam_pending_ && steam_restart_) {
           steam_restart_ = false;
@@ -2239,10 +2239,10 @@ void Core::tick() {
       try {
         if (sign_in_link::take_over(data_)) {
           link_handler_ = 1;
-          log::info("auth", "Venture opens oculus:// links until this sign-in ends.");
+          log::info("auth", "Gillaport opens oculus:// links until this sign-in ends.");
         }
       } catch (const std::exception &e) {
-        log::warn("auth", "Venture could not open oculus:// links: {}", e.what());
+        log::warn("auth", "Gillaport could not open oculus:// links: {}", e.what());
       }
     } else if (!wanted && link_handler_ != 0) {
       if (link_handler_ == 1)
@@ -2294,7 +2294,7 @@ void Core::tick() {
         } else if (library::needed_device_attestation(r.log)) {
           auto entry = game(id);
           r.failure = "It requires Meta device attestation, which only a real Quest headset can provide, so it "
-                      "cannot run in Venture.";
+                      "cannot run in Gillaport.";
           error(std::format("{} closed: {}", entry ? entry->name : id, r.failure));
         } else if (auto dialog = library::game_dialog(r.log); !dialog.empty()) {
           auto entry = game(id);

@@ -1,11 +1,11 @@
-// The application icon: the logo (assets/venture.svg) on a rounded dark tile, so it reads
+// The application icon: the logo (assets/gillaport.svg) on a rounded dark tile, so it reads
 // on light and dark taskbars. Shared by the window icon and the build tool that writes venture.exe's icon.
 #pragma once
 #include <string>
 #include <string_view>
 
 namespace venture::launcher::ui {
-// An SVG document for the icon; `logo` is the source of assets/venture.svg (its viewBox is 28 29 200 200).
+// An SVG document for the icon; `logo` is the source of assets/gillaport.svg (its viewBox is 28 29 200 200).
 inline std::string app_icon_svg(std::string_view logo) {
   auto open = logo.find('>', logo.find("<svg"));
   auto close = logo.rfind("</svg>");

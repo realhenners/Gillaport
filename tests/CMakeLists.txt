@@ -76,8 +76,8 @@ if(VENTURE_BUILD_LAUNCHER)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
   endif()
   add_test(NAME launcher_settings_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/launcher_settings_test.py"
-    "$<TARGET_FILE:venture-cli>")
-  add_dependencies(venture_passthrough_launch_probe venture-cli)
+    "$<TARGET_FILE:gillaport-cli>")
+  add_dependencies(venture_passthrough_launch_probe gillaport-cli)
 endif()
 if(VENTURE_BUILD_LAUNCHER AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_executable(venture_launcher_video_tests launcher_video_test.cpp

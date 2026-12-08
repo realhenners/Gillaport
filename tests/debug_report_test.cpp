@@ -83,7 +83,7 @@ TEST_CASE("debug report: known causes, most specific first") {
                        "java.lang.NoClassDefFoundError: android/content/pm/PackageManager$PackageInfoFlags\n");
   REQUIRE(java);
   CHECK(java->cause.find("uncaught Java exception") != std::string::npos);
-  CHECK(java->advice.find("fix in Venture") != std::string::npos);
+  CHECK(java->advice.find("fix in Gillaport") != std::string::npos);
   // The same on the game's Android main thread (Ballrs, while Unity starts).
   auto main_thread = diagnose("E [java] The game's Android main thread stopped on an uncaught "
                               "java.lang.NoClassDefFoundError: android/hardware/camera2/CameraManager$Availability"
@@ -94,7 +94,7 @@ TEST_CASE("debug report: known causes, most specific first") {
   // names no cause (Pinball FX VR quit for another reason and was told to reinstall).
   CHECK_FALSE(diagnose("W [vfs] Missing expansion file: the game looked for patch.com.example.obb, which this "
                        "install does not have\nI [Process] Application requested process exit 0\n").has_value());
-  CHECK(diagnose("The Venture launcher needs a Wayland session, and no Wayland display was reachable")->cause.find(
+  CHECK(diagnose("The Gillaport launcher needs a Wayland session, and no Wayland display was reachable")->cause.find(
             "Wayland") != std::string::npos);
   CHECK(error_line("Something FAILED here"));
   CHECK(error_line("connection timed out"));
@@ -153,7 +153,7 @@ TEST_CASE("debug report: a failed run, its times, cause and next steps come firs
   file = write_debug_report({.data = data, .version = "9.9.9", .package = "com.example.game"});
   in.open(file, std::ios::binary);
   text.assign(std::istreambuf_iterator<char>(in), {});
-  CHECK(text.find("Result: stopped from Venture (exit code 0)") != std::string::npos);
+  CHECK(text.find("Result: stopped from Gillaport (exit code 0)") != std::string::npos);
   CHECK(text.find("The last run did not fail.") != std::string::npos);
   in.close();
 
@@ -168,7 +168,7 @@ TEST_CASE("debug report: a failed run, its times, cause and next steps come firs
   in.open(file, std::ios::binary);
   text.assign(std::istreambuf_iterator<char>(in), {});
   CHECK(text.find("=== Likely cause ===\nThe game ran without a Meta user") != std::string::npos);
-  CHECK(text.find("- Sign in with Meta in Venture") != std::string::npos);
+  CHECK(text.find("- Sign in with Meta in Gillaport") != std::string::npos);
   in.close();
 
   // A game that closed on its failed ownership check: the sign-in is the cause, not another
@@ -188,7 +188,7 @@ TEST_CASE("debug report: a failed run, its times, cause and next steps come firs
   text.assign(std::istreambuf_iterator<char>(in), {});
   CHECK(text.find("Result: closed: it needs a signed-in Meta account that owns it") != std::string::npos);
   CHECK(text.find("=== Likely cause ===\nNo Meta account was signed in for the game") != std::string::npos);
-  CHECK(text.find("- Sign in with Meta in Venture") != std::string::npos);
+  CHECK(text.find("- Sign in with Meta in Gillaport") != std::string::npos);
   in.close();
 
   // Another game's stop line in launcher.log names no cause for this run.

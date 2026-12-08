@@ -750,9 +750,9 @@ void rotate_log(const fs::path &log) {
 }
 bool Settings::runtime_override() const {
 #ifdef _WIN32
-  const auto bundled = paths::executable().parent_path() / "venture-runtime.exe";
+  const auto bundled = paths::executable().parent_path() / "gillaport-runtime.exe";
 #else
-  const auto bundled = paths::executable().parent_path() / "venture-runtime";
+  const auto bundled = paths::executable().parent_path() / "gillaport-runtime";
 #endif
   return runtime.lexically_normal() != bundled.lexically_normal();
 }
@@ -770,11 +770,11 @@ std::vector<fs::path> Settings::roots() const {
 Settings Settings::defaults(const fs::path &data) {
 #ifdef _WIN32
   Settings s{data / "games",
-             paths::executable().parent_path() / "venture-runtime.exe", {}, 2,
+             paths::executable().parent_path() / "gillaport-runtime.exe", {}, 2,
              false};
 #else
   Settings s{data / "games",
-             paths::executable().parent_path() / "venture-runtime", {}, 2, false};
+             paths::executable().parent_path() / "gillaport-runtime", {}, 2, false};
 #endif
   if (const auto* value = environment::getenv("VENTURE_RUNTIME"); value && *value) {
     const auto runtime = paths::from_utf8(value);

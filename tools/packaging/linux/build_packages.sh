@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package a Linux release layout (dist/Venture-linux64 from the baseline build,
+# Package a Linux release layout (dist/Gillaport-linux64 from the baseline build,
 # docs/LINUX_RELEASE_BUILD.md) as tar.gz, .deb, .rpm, AUR PKGBUILD, AppImage
 # and Flatpak bundle. Every artifact name contains "linux".
 #
@@ -12,9 +12,9 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../../.." && pwd)
-layout=$root/dist/Venture-linux64
+layout=$root/dist/Gillaport-linux64
 out=$root/dist/packages
-version=$(sed -n 's/^project(Venture VERSION \([0-9.]*\).*/\1/p' "$root/CMakeLists.txt")
+version=$(sed -n 's/^project(Gillaport VERSION \([0-9.]*\).*/\1/p' "$root/CMakeLists.txt")
 formats=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -26,9 +26,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#formats[@]} -gt 0 ] || formats=(tar deb rpm aur appimage flatpak)
-[ -x "$layout/venture" ] && [ -f "$layout/release-files.json" ] || { echo "Not a release layout: $layout" >&2; exit 1; }
-id=org.venture_emu.Venture
-base=Venture-$version-linux-x86_64
+[ -x "$layout/gillaport" ] && [ -f "$layout/release-files.json" ] || { echo "Not a release layout: $layout" >&2; exit 1; }
+id=io.github.realhenners.Gillaport
+base=Gillaport-$version-linux-x86_64
 baseline_image=${VENTURE_BASELINE_IMAGE:-localhost/venture-linux-baseline:22.04}
 fedora_image=${VENTURE_FEDORA_IMAGE:-registry.fedoraproject.org/fedora:44}
 flatpak_branch=${FLATPAK_BRANCH:-51}
@@ -43,46 +43,46 @@ in_container() {  # IMAGE CMD... with $root and $out mounted at their own paths
 # Desktop integration files shared by every format.
 desktop_files() {  # DEST: share/{applications,icons,metainfo}
   install -Dm644 "$here/$id.desktop" "$1/applications/$id.desktop"
-  install -Dm644 "$root/src/launcher/assets/venture.svg" "$1/icons/hicolor/scalable/apps/$id.svg"
+  install -Dm644 "$root/src/launcher/assets/gillaport.svg" "$1/icons/hicolor/scalable/apps/$id.svg"
   install -d "$1/metainfo"
   sed "s/@VERSION@/$version/" "$here/$id.metainfo.xml" > "$1/metainfo/$id.metainfo.xml"
 }
-# FHS tree for deb/rpm: /opt/venture + /usr/bin/venture + desktop files.
+# FHS tree for deb/rpm: /opt/gillaport + /usr/bin/gillaport + desktop files.
 fhs_tree() {
   mkdir -p "$1/opt" "$1/usr/bin"
-  cp -a --reflink=auto "$layout" "$1/opt/venture"
-  ln -s ../../opt/venture/venture "$1/usr/bin/venture"
+  cp -a --reflink=auto "$layout" "$1/opt/gillaport"
+  ln -s ../../opt/gillaport/gillaport "$1/usr/bin/gillaport"
   desktop_files "$1/usr/share"
 }
 
 do_tar() {
-  local stage=$work/tar/Venture-linux64
+  local stage=$work/tar/Gillaport-linux64
   mkdir -p "$stage"; cp -a --reflink=auto "$layout/." "$stage/"
   desktop_files "$stage/share"
-  tar -C "$work/tar" --owner=0 --group=0 --sort=name -czf "$out/$base.tar.gz" Venture-linux64
+  tar -C "$work/tar" --owner=0 --group=0 --sort=name -czf "$out/$base.tar.gz" Gillaport-linux64
   echo "tar: $out/$base.tar.gz"
 }
 
 do_deb() {
   local stage=$work/deb
   fhs_tree "$stage"
-  install -Dm644 "$root/LICENSE" "$stage/usr/share/doc/venture/copyright"
+  install -Dm644 "$root/LICENSE" "$stage/usr/share/doc/gillaport/copyright"
   mkdir -p "$stage/DEBIAN"
   cat > "$stage/DEBIAN/control" <<EOF
-Package: venture
+Package: gillaport
 Version: $version
 Architecture: amd64
-Maintainer: Venture developers <https://github.com/Villagers654/Venture/issues>
+Maintainer: Gillaport developers <https://github.com/realhenners/Gillaport/issues>
 Installed-Size: $(du -sk "$stage" | cut -f1)
 Depends: libc6 (>= 2.35), libgcc-s1
 Recommends: libvulkan1, libwayland-client0, libwayland-egl1, libxkbcommon0, libpipewire-0.3-0 | libpulse0, libsecret-1-0, libfontconfig1
 Section: games
 Priority: optional
-Homepage: https://venture-emu.org/
+Homepage: https://github.com/realhenners/Gillaport
 Description: Play Meta Quest games on PC VR
- Venture runs Meta Quest games on a PC VR headset through OpenXR. Every
+ Gillaport runs Meta Quest games on a PC VR headset through OpenXR. Every
  library it needs beyond glibc, the Vulkan loader and the desktop session is
- bundled in /opt/venture.
+ bundled in /opt/gillaport.
 EOF
   in_container "$baseline_image" dpkg-deb --root-owner-group -Zxz -b "$stage" "$out/$base.deb" >/dev/null
   echo "deb: $out/$base.deb"
@@ -91,12 +91,12 @@ EOF
 do_rpm() {
   local stage=$work/rpm
   fhs_tree "$stage/root"
-  sed -e "s/@VERSION@/$version/" "$here/venture.spec" > "$stage/venture.spec"
+  sed -e "s/@VERSION@/$version/" "$here/gillaport.spec" > "$stage/gillaport.spec"
   in_container "$fedora_image" bash -c "
     set -e; (command -v rpmbuild || dnf -y -q install rpm-build) >/dev/null 2>&1
     rpmbuild -bb --quiet --define '_topdir $stage/top' --define 'stage $stage/root' \
-      --define '_build_id_links none' $stage/venture.spec"
-  mv "$stage"/top/RPMS/x86_64/venture-*.rpm "$out/$base.rpm"
+      --define '_build_id_links none' $stage/gillaport.spec"
+  mv "$stage"/top/RPMS/x86_64/gillaport-*.rpm "$out/$base.rpm"
   echo "rpm: $out/$base.rpm"
 }
 
@@ -107,11 +107,11 @@ do_aur() {
   mkdir -p "$aur"
   sed -e "s/@VERSION@/$version/g" -e "s/@SHA256@/$sum/g" "$here/PKGBUILD.in" > "$aur/PKGBUILD"
   cat > "$aur/.SRCINFO" <<EOF
-pkgbase = venture-bin
+pkgbase = gillaport-bin
 	pkgdesc = Play Meta Quest games on PC VR (prebuilt Linux release)
 	pkgver = $version
 	pkgrel = 1
-	url = https://venture-emu.org/
+	url = https://github.com/realhenners/Gillaport
 	arch = x86_64
 	license = GPL-3.0-or-later
 	depends = glibc>=2.35
@@ -119,22 +119,22 @@ pkgbase = venture-bin
 	optdepends = vulkan-icd-loader: Vulkan loader (required to run games)
 	optdepends = libsecret: keep sign-ins in the desktop keyring
 	optdepends = fontconfig: system fonts in the launcher
-	provides = venture
-	conflicts = venture
+	provides = gillaport
+	conflicts = gillaport
 	options = !strip
 	options = !debug
-	source = $base.tar.gz::https://github.com/Villagers654/Venture/releases/download/v$version/$base.tar.gz
+	source = $base.tar.gz::https://github.com/realhenners/Gillaport/releases/download/v$version/$base.tar.gz
 	sha256sums = $sum
 
-pkgname = venture-bin
+pkgname = gillaport-bin
 EOF
   echo "aur: $aur/PKGBUILD"
 }
 
 do_appimage() {
-  local appdir=$work/Venture.AppDir tool=${APPIMAGETOOL:-appimagetool}
+  local appdir=$work/Gillaport.AppDir tool=${APPIMAGETOOL:-appimagetool}
   mkdir -p "$appdir/usr"
-  cp -a --reflink=auto "$layout" "$appdir/usr/venture"
+  cp -a --reflink=auto "$layout" "$appdir/usr/gillaport"
   desktop_files "$appdir/usr/share"
   cp "$appdir/usr/share/applications/$id.desktop" "$appdir/$id.desktop"
   cp "$appdir/usr/share/icons/hicolor/scalable/apps/$id.svg" "$appdir/$id.svg"
@@ -142,7 +142,7 @@ do_appimage() {
   cat > "$appdir/AppRun" <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
-exec "$here/usr/venture/venture" "$@"
+exec "$here/usr/gillaport/gillaport" "$@"
 EOF
   chmod +x "$appdir/AppRun"
   ARCH=x86_64 VERSION=$version "$tool" --no-appstream "$appdir" "$out/$base.AppImage" >/dev/null
@@ -152,16 +152,16 @@ EOF
 do_flatpak() {
   # Binary repackaging needs no SDK build step: the flatpak CLI alone (build-init,
   # build-finish, build-export) assembles the app from the layout, with the
-  # finish-args of org.venture_emu.Venture.yml (which flatpak-builder can also use).
+  # finish-args of io.github.realhenners.Gillaport.yml (which flatpak-builder can also use).
   local fp=$work/flatpak app args
   app=$fp/app
   flatpak build-init "$app" "$id" org.gnome.Platform org.gnome.Platform "$flatpak_branch" >/dev/null
-  cp -a --reflink=auto "$layout" "$app/files/venture"
-  install -Dm755 "$here/venture-flatpak.sh" "$app/files/bin/venture-flatpak.sh"
+  cp -a --reflink=auto "$layout" "$app/files/gillaport"
+  install -Dm755 "$here/gillaport-flatpak.sh" "$app/files/bin/gillaport-flatpak.sh"
   desktop_files "$app/files/share"
-  sed -i "s/^Exec=venture /Exec=venture-flatpak.sh /" "$app/files/share/applications/$id.desktop"
+  sed -i "s/^Exec=gillaport /Exec=gillaport-flatpak.sh /" "$app/files/share/applications/$id.desktop"
   mapfile -t args < <(sed -n 's/^  - \(--[a-z-]*=.*\|--[a-z-]*\)$/\1/p' "$here/$id.yml")
-  flatpak build-finish "$app" --command=venture-flatpak.sh "${args[@]}" >/dev/null
+  flatpak build-finish "$app" --command=gillaport-flatpak.sh "${args[@]}" >/dev/null
   # OSTree refuses writes when less than 3% of the disk is free; a bundle's
   # throwaway repository only needs room for itself.
   if command -v ostree >/dev/null; then
@@ -176,5 +176,5 @@ do_flatpak() {
 
 for format in "${formats[@]}"; do "do_$format"; done
 rm -rf "$work"
-( cd "$out" && sha256sum Venture-* > SHA256SUMS-linux.txt 2>/dev/null || true )
+( cd "$out" && sha256sum Gillaport-* > SHA256SUMS-linux.txt 2>/dev/null || true )
 ls -la "$out"

@@ -1,4 +1,4 @@
-// venture-cli: the Venture launcher from a terminal. Every command drives
+// gillaport-cli: the Venture launcher from a terminal. Every command drives
 // launcher::Core, the same implementation the launcher window uses, so an
 // install, import or launch here is exactly the one the window performs.
 #include "common/log.h"
@@ -41,7 +41,7 @@ const char *usage() {
   // lines are best under 80 characters.
   return tr(R"(Venture command line
 
-Usage: venture-cli [--json] [--offline] <command> [arguments]
+Usage: gillaport-cli [--json] [--offline] <command> [arguments]
 
 Library
   status                         Accounts, games folder, installs and downloads
@@ -371,13 +371,13 @@ private:
   void print(const Json &j) { std::cout << j.dump(2) << "\n"; }
   void need_queue() {
     if (!owns_download_queue())
-      throw std::runtime_error("The Venture launcher is open and manages downloads. Use it, or close it first.");
+      throw std::runtime_error("The Gillaport launcher is open and manages downloads. Use it, or close it first.");
   }
   void need_online() {
     if (options_.offline)
       throw std::runtime_error("This needs a connection. Run without --offline.");
     if (!session_)
-      throw std::runtime_error("Sign in first: venture-cli accounts sign-in");
+      throw std::runtime_error("Sign in first: gillaport-cli accounts sign-in");
   }
 
   std::string account_name(const AccountView &a) const {
@@ -402,7 +402,7 @@ private:
     }
     if (found.size() == 1)
       return found.front();
-    throw std::runtime_error(found.empty() ? std::format("No account matches \"{}\". See: venture-cli accounts", query)
+    throw std::runtime_error(found.empty() ? std::format("No account matches \"{}\". See: gillaport-cli accounts", query)
                                            : std::format("\"{}\" matches several accounts; use its key.", query));
   }
 
@@ -443,7 +443,7 @@ private:
         throw std::runtime_error(std::format("\"{}\" matches {} games:{}", query, found.size(), names));
       }
     }
-    throw std::runtime_error(std::format("No game matches \"{}\". See: venture-cli library", query));
+    throw std::runtime_error(std::format("No game matches \"{}\". See: gillaport-cli library", query));
   }
 
   struct GameState {
@@ -614,10 +614,10 @@ int Cli::status(const Args &) {
            {"launcherOpen", !owns_download_queue()}};
   if (json_)
     return print(out), 0;
-  std::cout << "Venture " << VENTURE_VERSION << "\n";
+  std::cout << "Gillaport " << VENTURE_VERSION << "\n";
   std::cout << "Games folder: " << paths::utf8(settings_.games) << "\n";
   if (accounts_.empty())
-    std::cout << "Accounts:     none (venture-cli accounts sign-in)\n";
+    std::cout << "Accounts:     none (gillaport-cli accounts sign-in)\n";
   for (auto &a : accounts_)
     if (a.active)
       std::cout << "Account:      " << account_name(a) << " (" << accounts_.size() << " signed in)\n";
@@ -625,7 +625,7 @@ int Cli::status(const Args &) {
   std::cout << "Downloads:    " << (jobs.empty() ? std::string("none") : std::to_string(jobs.size()) + " in the queue")
             << "\n";
   if (!owns_download_queue())
-    std::cout << "The Venture launcher is open; it manages downloads until it closes.\n";
+    std::cout << "The Gillaport launcher is open; it manages downloads until it closes.\n";
   return 0;
 }
 
@@ -700,7 +700,7 @@ int Cli::info(const Args &args) {
     std::cout << "Latest:     version " << detail->second.version
               << (detail->second.size ? ", " + bytes(detail->second.size) : "") << "\n";
   if (!list.empty())
-    std::cout << "Add-ons:    " << list.size() << " (venture-cli addons \"" << g.name << "\")\n";
+    std::cout << "Add-ons:    " << list.size() << " (gillaport-cli addons \"" << g.name << "\")\n";
   if (auto d = plain_description(g.description, 700); !d.empty())
     std::cout << "\n" << d;
   if (auto e = detail_errors_.find(g.id); e != detail_errors_.end())
@@ -810,9 +810,9 @@ int Cli::install_builds(const Args &args, const meta::Game &game_entry, const st
       if (b.binary_id == which || b.version == which)
         chosen.push_back(b);
     if (chosen.empty())
-      throw std::runtime_error(std::format("{} has no version {}. See: venture-cli builds \"{}\"", g.name, which, g.name));
+      throw std::runtime_error(std::format("{} has no version {}. See: gillaport-cli builds \"{}\"", g.name, which, g.name));
     if (chosen.size() > 1)
-      throw std::runtime_error(std::format("{} has {} builds of version {}; give the binary id (venture-cli builds).",
+      throw std::runtime_error(std::format("{} has {} builds of version {}; give the binary id (gillaport-cli builds).",
                                            g.name, chosen.size(), which));
   }
   if (which == "all" && !confirm(args, std::format("Install all {} versions of {}?", chosen.size(), g.name)))
@@ -911,7 +911,7 @@ int Cli::play_game(const Args &args) {
   wait_scan();
   auto g = resolve_game(args.word(1, "game"));
   if (!installed(g.id))
-    throw std::runtime_error(std::format("{} is not installed. Install it first: venture-cli install \"{}\"", g.name,
+    throw std::runtime_error(std::format("{} is not installed. Install it first: gillaport-cli install \"{}\"", g.name,
                                          g.name));
   std::string key = play_key(g.id);
   if (auto as = args.value("--as"))
@@ -1203,7 +1203,7 @@ int Cli::accounts_cmd(const Args &args) {
       return print(out), 0;
     }
     if (accounts_.empty()) {
-      std::cout << "No accounts. Add one: venture-cli accounts sign-in\n";
+      std::cout << "No accounts. Add one: gillaport-cli accounts sign-in\n";
       return 0;
     }
     std::vector<std::vector<std::string>> rows;
@@ -1270,7 +1270,7 @@ int Cli::accounts_cmd(const Args &args) {
     sign_out_account(key);
   else if (sub == "remove") {
     const bool saves = args.flag("--delete-saves");
-    if (!confirm(args, std::format("Remove {} from Venture{}?", name, saves ? " and delete its saves" : "")))
+    if (!confirm(args, std::format("Remove {} from Gillaport{}?", name, saves ? " and delete its saves" : "")))
       return 1;
     remove_account(key, saves);
   } else
@@ -1426,7 +1426,7 @@ int run_cli(const std::vector<std::string> &argv) {
     return 2;
   }
   if (args.flag("--version")) {
-    std::cout << "Venture " << VENTURE_VERSION << "\n";
+    std::cout << "Gillaport " << VENTURE_VERSION << "\n";
     return 0;
   }
   if (args.flag("--help") || args.words.empty() || args.words.front() == "help") {
@@ -1455,10 +1455,10 @@ int run_cli(const std::vector<std::string> &argv) {
     cli.start(needs_library(cmd));
     return cli.run(args);
   } catch (const UsageError &e) {
-    std::cerr << tr("error: ") << e.what() << "\n" << tr("See: venture-cli --help") << "\n";
+    std::cerr << tr("error: ") << e.what() << "\n" << tr("See: gillaport-cli --help") << "\n";
     return 2;
   } catch (const Interrupted &) {
-    std::cerr << "\nInterrupted. Queued downloads continue the next time Venture opens.\n";
+    std::cerr << "\nInterrupted. Queued downloads continue the next time Gillaport opens.\n";
     return 130;
   } catch (...) {
     std::cerr << "error: " << exception_text() << "\n";

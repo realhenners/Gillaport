@@ -1,7 +1,7 @@
-; Venture installer for Windows 10/11 x64. Built by build_installer.py, which
+; Gillaport installer for Windows 10/11 x64. Built by build_installer.py, which
 ; passes the defines below and generates the file lists from the release
 ; layout's manifest. Per-user by default: no administrator rights, installs to
-; %LOCALAPPDATA%\Programs\Venture (user data stays in %LOCALAPPDATA%\Venture).
+; %LOCALAPPDATA%\Programs\Gillaport (user data stays in %LOCALAPPDATA%\Venture).
 ;
 ; Required defines: VERSION (x.y.z), VERSION_QUAD (x.y.z.w), OUTFILE,
 ; INSTALL_FILES, UNINSTALL_LIST, SIZE_KB. Optional: ICON.
@@ -21,9 +21,9 @@ SetCompressorDictSize 64
 !include WinVer.nsh
 !include x64.nsh
 
-!define APP "Venture"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Venture"
-!define APP_KEY "Software\Venture"
+!define APP "Gillaport"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Gillaport"
+!define APP_KEY "Software\Gillaport"
 ; Microsoft Edge WebView2 Runtime (Evergreen) client id, used only to tell
 ; the user that Meta sign-in needs it. Nothing is downloaded or installed.
 !define WEBVIEW2_CLIENT "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
@@ -31,7 +31,7 @@ SetCompressorDictSize 64
 
 Name "${APP}"
 OutFile "${OUTFILE}"
-InstallDir "$LOCALAPPDATA\Programs\Venture"
+InstallDir "$LOCALAPPDATA\Programs\Gillaport"
 InstallDirRegKey HKCU "${APP_KEY}" "InstallLocation"
 BrandingText "${APP} ${VERSION}"
 ShowInstDetails nevershow
@@ -50,8 +50,8 @@ VIAddVersionKey "LegalCopyright" "MIT License"
   !define MUI_UNICON "${ICON}"
 !endif
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "$INSTDIR\venture.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Start Venture"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\gillaport.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Start Gillaport"
 ; The finish page's second checkbox creates an optional desktop shortcut.
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
@@ -140,7 +140,7 @@ Function .onInit
   SetRegView 64
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP|MB_OK "Venture needs 64-bit Windows 10 or 11." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "Gillaport needs 64-bit Windows 10 or 11." /SD IDOK
     Abort
   ${EndIf}
 FunctionEnd
@@ -150,7 +150,7 @@ Function un.onInit
 FunctionEnd
 
 Function DesktopShortcut
-  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\venture.exe"
+  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\gillaport.exe"
 FunctionEnd
 
 Function WebView2Notice
@@ -161,18 +161,18 @@ Function WebView2Notice
   ${EndIf}
   ${If} $0 == ""
   ${OrIf} $0 == "0.0.0.0"
-    MessageBox MB_ICONINFORMATION|MB_YESNO "Sign in with Meta needs the Microsoft Edge WebView2 Runtime, which this PC does not have yet. Everything else in Venture works without it.$\r$\n$\r$\nOpen Microsoft's download page now?" /SD IDNO IDNO done
+    MessageBox MB_ICONINFORMATION|MB_YESNO "Sign in with Meta needs the Microsoft Edge WebView2 Runtime, which this PC does not have yet. Everything else in Gillaport works without it.$\r$\n$\r$\nOpen Microsoft's download page now?" /SD IDNO IDNO done
     ExecShell "open" "${WEBVIEW2_URL}"
   done:
   ${EndIf}
 FunctionEnd
 
-Section "Venture" SecMain
+Section "Gillaport" SecMain
   SectionIn RO
   ; Upgrade in place: first remove exactly the files the previous version
   ; installed, so files dropped from the release do not linger.
   ${If} ${FileExists} "$INSTDIR\uninstall.lst"
-  ${AndIf} ${FileExists} "$INSTDIR\venture.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\gillaport.exe"
     Push "$INSTDIR\uninstall.lst"
     Call RemoveListed
   ${EndIf}
@@ -182,15 +182,15 @@ Section "Venture" SecMain
   File "/oname=uninstall.lst" "${UNINSTALL_LIST}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
-  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\venture.exe"
+  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\gillaport.exe"
   WriteRegStr HKCU "${APP_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\venture.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\gillaport.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "https://venture-emu.org/"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/realhenners/Gillaport"
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" ${SIZE_KB}

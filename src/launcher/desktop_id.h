@@ -2,5 +2,5 @@
 // its Wayland app_id, so docks and task bars match its windows to the icon.
 #pragma once
 namespace venture::launcher {
-inline constexpr const char* kDesktopId = "org.venture_emu.Venture";
+inline constexpr const char* kDesktopId = "io.github.realhenners.Gillaport";
 }

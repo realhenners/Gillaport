@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--runtime', type=Path, default=ROOT / 'build/windows-release/bin/venture-runtime.exe')
+    parser.add_argument('--runtime', type=Path, default=ROOT / 'build/windows-release/bin/gillaport-runtime.exe')
     parser.add_argument('--ndk', type=Path, default=ROOT / '.deps/android-ndk')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 {
   "domain": "venture",
-  "project": "Venture",
-  "bugs": "https://github.com/Villagers654/Venture/issues",
+  "project": "Gillaport",
+  "bugs": "https://github.com/realhenners/Gillaport/issues",
   "sources": ["src/launcher"],
   "exclude": ["src/launcher/i18n"],
   "extensions": [".cpp", ".h"],
