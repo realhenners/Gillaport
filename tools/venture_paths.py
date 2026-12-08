@@ -24,8 +24,8 @@ LEGACY_POLICY_ENV = {
 
 
 # Default runtime of the platform's release build, relative to the checkout.
-RUNTIME = ("build/windows-release/bin/venture-runtime.exe" if os.name == "nt"
-           else "build/linux-release/bin/venture-runtime")
+RUNTIME = ("build/windows-release/bin/gillaport-runtime.exe" if os.name == "nt"
+           else "build/linux-release/bin/gillaport-runtime")
 
 
 # Recorded routes press the Quest controller's left menu button for the game's menu

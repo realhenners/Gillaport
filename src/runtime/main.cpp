@@ -290,9 +290,9 @@ int main(int argc, char** argv) {
         venture::platform::set_runtime_teardown_channel(std::stoull(value()));
       }
       else if (option == "--help") {
-        std::cout << "venture-runtime --game <install dir> [--boot-native | "
+        std::cout << "gillaport-runtime --game <install dir> [--boot-native | "
                      "--inspect] [--package <pkg>] [--log <file>] [--console]\n"
-                     "venture-runtime --run-guest-test <so> [--test-dir "
+                     "gillaport-runtime --run-guest-test <so> [--test-dir "
                      "<dir>] [--log <file>] [--console]\n"
                      "Java options: --java-home <JDK/JRE> --class-path <jar or "
                      "directory> (repeatable)\n";
